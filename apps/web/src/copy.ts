@@ -1,0 +1,153 @@
+/** 화면 문구 모음 (한국어, 해요체) */
+export const copy = {
+  appTitle: "나랑 정반대인 사람",
+  afterFound: "만났다면 이제 서로의 소품을 바꿔 볼 차례예요.",
+
+  home: {
+    heroA: "나랑",
+    heroB: "정반대인 사람",
+    lead: "진행자가 알려 준 세션 코드를 넣어 주세요.",
+    codeLabel: "세션 코드",
+    codePlaceholder: "예: K7QM",
+    go: "들어가기",
+  },
+
+  join: {
+    heroA: "나랑",
+    heroB: "정반대인 사람",
+    heroSub: "이 교실 어딘가에 있어요.",
+    nameLabel: "이름",
+    namePlaceholder: "예: 박준서",
+    nameHint: "짝이 나를 찾을 때 이 이름을 봐요.",
+    clueLabel: "나를 알아볼 수 있는 특징 (선택)",
+    cluePlaceholder: "예: 회색 후드티, 동그란 안경",
+    start: "밸런스 게임 시작",
+    starting: "들어가는 중…",
+    note: (n: number) => `${n}문항, 1분이면 끝나요. 답이 가장 많이 갈리는 사람이 오늘의 짝이 돼요.`,
+  },
+
+  quiz: {
+    prev: "이전 문항",
+    sending: "제출하는 중…",
+    sendFailed: "제출하지 못했어요",
+    sendFailedNote: "인터넷 연결을 확인하고 다시 눌러 주세요.",
+    retry: "다시 제출",
+    redoLast: "마지막 문항 다시 고르기",
+  },
+
+  result: {
+    lead: (name: string) => `${name}님은`,
+    codeCap: "내 답 코드 (보라 = 위쪽 답, 노랑 = 아래쪽 답)",
+    submitted: "제출했어요",
+    submittedNote:
+      "진행자가 매칭을 공개하면 이 화면에 짝이 나타나요. 화면을 켜 둔 채 기다려 주세요.",
+    unmatched: "아직 짝이 정해지지 않았어요",
+    unmatchedNote: "진행자가 추가 매칭을 하면 이 화면에 짝이 나타나요.",
+    live: (n: number) => `지금 ${n}명 참여 중`,
+    redo: "답 다시 고르기",
+  },
+
+  reveal: {
+    top1: "오늘 나와 정반대인 짝은",
+    top2: (n: number) => `오늘 나와 정반대인 짝은 ${n}명이에요`,
+    meta: (total: number, d: number, typeName: string) =>
+      `${total}개 중 ${d}개가 달라요. 상대는 '${typeName}'예요.`,
+    me: "나",
+    askFirst: "만나면 이것부터 물어보세요",
+    more: (n: number) => `갈린 문항 ${n}개 더 보기`,
+    goFind: "지금 일어나서 짝을 찾아 주세요. 만났으면 아래 버튼을 눌러 주세요.",
+    found: "짝을 찾았어요",
+  },
+
+  closed: {
+    title: "끝난 세션이에요",
+    note: "참여해 주셔서 고마워요.",
+  },
+
+  errors: {
+    sessionNotFound: "세션을 찾을 수 없어요",
+    sessionNotFoundNote: "주소나 세션 코드를 다시 확인해 주세요.",
+    network: "서버와 연결이 끊겼어요. 인터넷 연결을 확인해 주세요.",
+    generic: "문제가 생겼어요. 잠시 뒤에 다시 해 주세요.",
+    reconnecting: "다시 연결하는 중…",
+  },
+
+  loading: "불러오는 중이에요…",
+
+  admin: {
+    title: "정반대 짝 찾기 관리자",
+    loginTitle: "관리자 화면",
+    password: "비밀번호",
+    login: "들어가기",
+    logout: "로그아웃",
+    sessions: "세션",
+    newSession: "새 세션 만들기",
+    newSessionPlaceholder: "예: 예술로 마음 열기 3주차",
+    create: "만들기",
+    noSessions: "아직 만든 세션이 없어요.",
+    status: { collecting: "모으는 중", revealed: "공개됨", closed: "종료" } as Record<
+      string,
+      string
+    >,
+    joinLink: "참여 링크",
+    joined: "명 참여",
+    openScreenJoin: "프로젝터: QR 화면",
+    openScreenPairs: "프로젝터: 짝 목록",
+    progress: "진행",
+    matching: "매칭",
+    participants: "참여자",
+    preview: "매칭 미리보기",
+    previewAgain: "다른 조합 보기",
+    publish: "결과 공개",
+    unpublish: "공개 취소",
+    unpublishConfirm: "공개를 취소하고 매칭을 지울까요?",
+    lateMatch: (n: number) => `추가 매칭 (${n}명)`,
+    fake: "가상 참여자 5명",
+    reset: "새로 시작",
+    resetConfirm: "참여자와 매칭을 모두 지울까요?",
+    resetYes: "모두 지우기",
+    close: "세션 종료",
+    closeConfirm: "세션을 끝낼까요? 더는 참여할 수 없어요.",
+    closeYes: "종료하기",
+    cancel: "취소",
+    del: "삭제",
+    delYes: "정말 삭제",
+    statusRevealed: (found: number, matched: number, late: number) =>
+      `매칭을 공개했어요. 짝을 찾았다고 누른 사람 ${found} / ${matched}명.` +
+      (late ? ` 공개 뒤에 들어온 사람이 ${late}명 있어요. '추가 매칭'을 눌러 주세요.` : ""),
+    statusStale: "미리보기 뒤에 참여자가 바뀌었어요. '다른 조합 보기'를 눌러 다시 계산해 주세요.",
+    statusPreview:
+      "미리보기예요. 참여자 화면에는 아직 보이지 않아요. 괜찮으면 '결과 공개'를 눌러 주세요.",
+    statusWaiting: "참여자를 기다리는 중이에요.",
+    statusReady: "참여자가 다 모이면 '매칭 미리보기'를 눌러 주세요.",
+    statusClosed: "끝난 세션이에요. 참여자는 결과만 볼 수 있어요.",
+    noMatch: "아직 매칭 전이에요.",
+    noParticipants: "아직 아무도 들어오지 않았어요. 왼쪽 QR을 화면에 띄워 주세요.",
+    groupsCount: "개 그룹",
+    avg: "평균",
+    minDiff: "가장 적게 다른 짝",
+    diffWord: "다름",
+    trioMin: "3인조 최소",
+    met: "만남",
+    answering: "답하는 중",
+    submittedPill: "제출",
+    paired: "짝 있음",
+    waitingPill: "대기",
+    fakeTag: "가상",
+    thName: "이름",
+    thCode: "답 코드",
+    thType: "유형",
+    thState: "상태",
+  },
+
+  screen: {
+    joinTitle: "나랑 정반대인 사람, 찾으러 가요",
+    joinSub: (n: number) => `카메라로 QR을 찍고 ${n}문항에 답해 주세요.`,
+    pairsTitle: "오늘의 정반대 짝",
+    notRevealed: "아직 매칭을 공개하지 않았어요.",
+    toJoin: "QR 화면",
+    toPairs: "짝 목록",
+    fullscreen: "전체 화면",
+    back: "대시보드",
+  },
+};

@@ -1,0 +1,16 @@
+:root {
+  --violet: #5b3df5;
+  --butter: #ffc93c;
+  --ink: #17152e;
+  --paper: #f5f4fa;
+  --line: #dcdae8;
+  --mute: #6b6880;
+  --danger: #c8264b;
+  --white: #fff;
+  --font-display:
+    "Black Han Sans", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR",
+    sans-serif;
+  --font-body:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Noto Sans KR", sans-serif;
+}

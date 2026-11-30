@@ -1,0 +1,42 @@
+# 로컬 Postgres + 앱
+#   개발:      docker compose up -d db   (앱은 pnpm dev로)
+#   전체 실행: docker compose up -d --build
+#   대체 배포: PUBLIC_BASE_URL=https://xxxx.trycloudflare.com docker compose up -d --build app
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: om
+      POSTGRES_PASSWORD: om
+      POSTGRES_DB: om
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U om -d om"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DB_DRIVER: postgres
+      DATABASE_URL: postgres://om:om@db:5432/om
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD를 .env나 환경 변수로 지정해 주세요}
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET을 .env나 환경 변수로 지정해 주세요}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:3000}
+      ENABLE_FAKE_PARTICIPANTS: ${ENABLE_FAKE_PARTICIPANTS:-false}
+
+volumes:
+  pgdata:
