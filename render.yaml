@@ -1,7 +1,22 @@
-# Render Blueprint — GitHub 저장소를 연결하면 이 파일로 서비스를 만든다.
+# Render Blueprint — GitHub 저장소를 연결하면 이 파일로 웹 서비스와 무료 Postgres를 함께 만든다.
+#
+# 무료 Postgres 주의:
+#   - 만든 날부터 30일 뒤 만료되고, 14일 유예 뒤 데이터와 함께 삭제된다. 백업 없음.
+#   - 워크스페이스당 하나만 만들 수 있다.
+#   - ipAllowList: [] 라서 Render 내부(이 웹 서비스)에서만 접속할 수 있다.
+
+databases:
+  - name: opposite-match-db
+    plan: free
+    region: singapore
+    databaseName: opposite_match
+    user: opposite_match
+    postgresMajorVersion: "16"
+    ipAllowList: []
+
 services:
   - type: web
-    name: opposite-match
+    name: opposite-match # 주소: https://opposite-match.onrender.com (이미 쓰는 이름이면 Render가 뒤에 문자를 붙인다)
     runtime: docker
     plan: free
     region: singapore
@@ -11,12 +26,14 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: opposite-match-db
+          property: connectionString # 내부망 주소
       - key: ADMIN_PASSWORD
-        sync: false
-      - key: PUBLIC_BASE_URL
-        sync: false
+        sync: false # 처음 만들 때 대시보드에서 입력 (8자 이상)
       - key: SESSION_SECRET
         generateValue: true
+      # QR 주소는 Render가 넣어 주는 RENDER_EXTERNAL_URL을 쓴다.
+      # 커스텀 도메인을 붙이면 대시보드에서 PUBLIC_BASE_URL을 추가한다.
       - key: ENABLE_FAKE_PARTICIPANTS
-        value: "false"
+        value: "true" # 팀 테스트용. 발표 당일에는 대시보드에서 false로 바꾼다

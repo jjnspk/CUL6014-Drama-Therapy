@@ -36,7 +36,7 @@ export function createDatabase(
     max: 10,
     idle_timeout: 20,
     connect_timeout: 15,
-    // Neon 풀러(pgbouncer)와 함께 쓸 수 있도록 prepared statement를 끈다
+    // 연결 풀러(pgbouncer 등) 뒤에서도 동작하도록 prepared statement를 끈다
     prepare: false,
     onnotice: () => {},
   });
@@ -58,7 +58,7 @@ const RETRYABLE = new Set([
   "CONNECTION_ENDED",
   "CONNECTION_DESTROYED",
   "CONNECT_TIMEOUT",
-  "57P01", // admin_shutdown (Neon 컴퓨트 일시 정지)
+  "57P01", // admin_shutdown (DB 재시작·점검)
   "57P03", // cannot_connect_now
   "08000",
   "08001",
@@ -76,7 +76,7 @@ export function isRetryableDbError(err: unknown): boolean {
   return false;
 }
 
-/** 연결 오류만 최대 3회 지수 백오프로 재시도한다(Neon 무료 플랜의 콜드 스타트 대응). */
+/** 연결 오류만 최대 3회 지수 백오프로 재시도한다(무료 DB의 재시작·점검·콜드 스타트 대응). */
 export async function withDbRetry<T>(fn: () => Promise<T>, retries = 3): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {

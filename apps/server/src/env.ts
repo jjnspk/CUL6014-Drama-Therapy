@@ -63,7 +63,8 @@ export const envSchema = z
         ctx.addIssue({
           code: "custom",
           path: ["PUBLIC_BASE_URL"],
-          message: "운영 환경에는 PUBLIC_BASE_URL이 필요해요(QR 주소).",
+          message:
+            "운영 환경에는 PUBLIC_BASE_URL(또는 Render의 RENDER_EXTERNAL_URL)이 필요해요(QR 주소).",
         });
       }
       if (v.ADMIN_PASSWORD.length < 8 || v.ADMIN_PASSWORD === "change-me") {
@@ -84,7 +85,11 @@ function format(err: z.ZodError): string {
 }
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
-  const r = envSchema.safeParse(source);
+  // Render는 웹 서비스 주소를 RENDER_EXTERNAL_URL로 넣어 준다. PUBLIC_BASE_URL을 비워 두면 이 값을 쓴다.
+  const r = envSchema.safeParse({
+    ...source,
+    PUBLIC_BASE_URL: source.PUBLIC_BASE_URL || source.RENDER_EXTERNAL_URL || undefined,
+  });
   if (!r.success) throw new Error("환경 변수가 올바르지 않아요:\n" + format(r.error));
   return r.data;
 }
