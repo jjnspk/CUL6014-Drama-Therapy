@@ -33,7 +33,7 @@ services:
         sync: false # 처음 만들 때 대시보드에서 입력 (8자 이상)
       - key: SESSION_SECRET
         generateValue: true
-      # QR 주소는 Render가 넣어 주는 RENDER_EXTERNAL_URL을 쓴다.
+      # 참여 주소는 Render가 넣어 주는 RENDER_EXTERNAL_URL을 쓴다.
       # 커스텀 도메인을 붙이면 대시보드에서 PUBLIC_BASE_URL을 추가한다.
       - key: ENABLE_FAKE_PARTICIPANTS
         value: "true" # 팀 테스트용. 발표 당일에는 대시보드에서 false로 바꾼다

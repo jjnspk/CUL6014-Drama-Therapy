@@ -110,6 +110,24 @@ input[type="password"]:focus {
   border-color: var(--violet);
   outline: none;
 }
+input.pin-input {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em; /* letter-spacing이 오른쪽에만 붙어 생기는 치우침을 맞춘다 */
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  min-height: 72px;
+}
+input.pin-input::placeholder {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-indent: 0;
+}
+input.pin-input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
 .btn {
   display: block;
   width: 100%;
@@ -155,6 +173,7 @@ input[type="password"]:focus {
   font-weight: 700;
   font-size: 15px;
   margin: 0;
+  word-break: keep-all;
 }
 
 .quiz {
@@ -573,16 +592,21 @@ input[type="password"]:focus {
   position: sticky;
   top: 16px;
 }
-.qr {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 10px;
+.pincode {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+  gap: 8px;
 }
-.qr svg {
-  display: block;
-  width: 100%;
-  height: auto;
+.pincode span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4;
+  background: var(--violet);
+  color: #fff;
+  border-radius: 12px;
+  font-size: 56px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 .url {
   font-size: 13px;
@@ -879,15 +903,30 @@ input[type="password"]:focus {
 }
 .ov-join {
   display: grid;
-  grid-template-columns: minmax(0, 440px) 1fr;
+  grid-template-columns: minmax(0, 620px) 1fr;
   gap: 56px;
   align-items: center;
   min-height: calc(100vh - 72px);
 }
-.ov-join .qr {
-  border: 0;
-  padding: 18px;
-  border-radius: 20px;
+.ov-pin .lbl {
+  margin: 0 0 16px;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--butter);
+}
+.ov-pin .pincode {
+  gap: 16px;
+}
+.ov-pin .pincode span {
+  background: var(--butter);
+  color: var(--ink);
+  border-radius: 24px;
+  font-size: clamp(96px, 11vw, 180px);
+}
+.ov-join p.host {
+  color: #fff;
+  font-size: 40px;
+  font-weight: 800;
 }
 .ov-join h2 {
   font-size: 64px;

@@ -13,7 +13,7 @@ afterEach(async () => {
 describe("세션·참여 기본", () => {
   it("세션 공개 정보와 404", async () => {
     const code = await api.createSession("예술로 마음 열기");
-    expect(code).toMatch(/^[2-9A-HJKMNP-Z]{4}$/);
+    expect(code).toMatch(/^[1-9]\d{3}$/);
     const r = await api.app.inject({ method: "GET", url: `/api/sessions/${code.toLowerCase()}` });
     expect(r.statusCode).toBe(200);
     expect(r.json()).toMatchObject({
@@ -26,6 +26,14 @@ describe("세션·참여 기본", () => {
     const nf = await api.app.inject({ method: "GET", url: `/api/sessions/ZZZZ` });
     expect(nf.statusCode).toBe(404);
     expect(errorCode(nf)).toBe("SESSION_NOT_FOUND");
+  });
+
+  it("참여 번호는 서로 다른 4자리 숫자", async () => {
+    const codes = await Promise.all(
+      Array.from({ length: 30 }, (_, i) => api.createSession(`세션 ${i}`)),
+    );
+    for (const c of codes) expect(c).toMatch(/^[1-9]\d{3}$/);
+    expect(new Set(codes).size).toBe(codes.length);
   });
 
   it("이름 검증", async () => {

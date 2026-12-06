@@ -64,7 +64,7 @@ export const envSchema = z
           code: "custom",
           path: ["PUBLIC_BASE_URL"],
           message:
-            "운영 환경에는 PUBLIC_BASE_URL(또는 Render의 RENDER_EXTERNAL_URL)이 필요해요(QR 주소).",
+            "운영 환경에는 PUBLIC_BASE_URL(또는 Render의 RENDER_EXTERNAL_URL)이 필요해요(참여 주소).",
         });
       }
       if (v.ADMIN_PASSWORD.length < 8 || v.ADMIN_PASSWORD === "change-me") {

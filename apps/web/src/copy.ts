@@ -6,10 +6,12 @@ export const copy = {
   home: {
     heroA: "나랑",
     heroB: "정반대인 사람",
-    lead: "진행자가 알려 준 세션 코드를 넣어 주세요.",
-    codeLabel: "세션 코드",
-    codePlaceholder: "예: K7QM",
+    lead: "진행자가 알려 준 참여 번호 4자리를 넣어 주세요.",
+    codeLabel: "참여 번호",
+    codePlaceholder: "숫자 4자리",
     go: "들어가기",
+    checking: "확인하는 중…",
+    notFound: "이 번호로 열린 세션이 없어요. 번호를 다시 확인해 주세요.",
   },
 
   join: {
@@ -66,7 +68,7 @@ export const copy = {
 
   errors: {
     sessionNotFound: "세션을 찾을 수 없어요",
-    sessionNotFoundNote: "주소나 세션 코드를 다시 확인해 주세요.",
+    sessionNotFoundNote: "주소나 참여 번호를 다시 확인해 주세요.",
     network: "서버와 연결이 끊겼어요. 인터넷 연결을 확인해 주세요.",
     generic: "문제가 생겼어요. 잠시 뒤에 다시 해 주세요.",
     reconnecting: "다시 연결하는 중…",
@@ -89,9 +91,10 @@ export const copy = {
       string,
       string
     >,
-    joinLink: "참여 링크",
+    joinLink: "참여 번호",
+    joinHow: (host: string) => `휴대폰으로 ${host} 에 들어가 이 번호를 넣어요.`,
     joined: "명 참여",
-    openScreenJoin: "프로젝터: QR 화면",
+    openScreenJoin: "프로젝터: 참여 번호",
     openScreenPairs: "프로젝터: 짝 목록",
     progress: "진행",
     matching: "매칭",
@@ -122,7 +125,7 @@ export const copy = {
     statusReady: "참여자가 다 모이면 '매칭 미리보기'를 눌러 주세요.",
     statusClosed: "끝난 세션이에요. 참여자는 결과만 볼 수 있어요.",
     noMatch: "아직 매칭 전이에요.",
-    noParticipants: "아직 아무도 들어오지 않았어요. 왼쪽 QR을 화면에 띄워 주세요.",
+    noParticipants: "아직 아무도 들어오지 않았어요. 왼쪽 참여 번호를 화면에 띄워 주세요.",
     groupsCount: "개 그룹",
     avg: "평균",
     minDiff: "가장 적게 다른 짝",
@@ -142,10 +145,12 @@ export const copy = {
 
   screen: {
     joinTitle: "나랑 정반대인 사람, 찾으러 가요",
-    joinSub: (n: number) => `카메라로 QR을 찍고 ${n}문항에 답해 주세요.`,
+    joinSub: (n: number) =>
+      `휴대폰으로 아래 주소에 들어가 참여 번호를 넣고 ${n}문항에 답해 주세요.`,
+    pinLabel: "참여 번호",
     pairsTitle: "오늘의 정반대 짝",
     notRevealed: "아직 매칭을 공개하지 않았어요.",
-    toJoin: "QR 화면",
+    toJoin: "참여 번호",
     toPairs: "짝 목록",
     fullscreen: "전체 화면",
     back: "대시보드",

@@ -5,7 +5,7 @@ import { api, ApiError } from "../../api/client";
 import { useBanner } from "../../components/Banner";
 import { CodeStrip } from "../../components/CodeStrip";
 import { PairRow } from "../../components/PairRow";
-import { QrCode } from "../../components/QrCode";
+import { PinCode, siteHost } from "../../components/PinCode";
 import { copy } from "../../copy";
 import { useAdminLogout } from "./AdminGate";
 import { useDashboard } from "./useDashboard";
@@ -182,8 +182,8 @@ export function Dashboard() {
       <div className="adm-grid">
         <aside className="panel joinp">
           <h2>{copy.admin.joinLink}</h2>
-          <QrCode text={S.joinUrl} />
-          <p className="url">{S.joinUrl}</p>
+          <PinCode code={S.code} />
+          <p className="url">{copy.admin.joinHow(siteHost(S.siteUrl))}</p>
           <div className="count">
             <span className="n d">{submitted.length}</span>
             <span className="u">{copy.admin.joined}</span>

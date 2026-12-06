@@ -146,6 +146,8 @@ export interface AdminDashboard {
     code: string;
     title: string;
     status: SessionStatus;
+    /** 참여자가 들어올 사이트 주소(끝 / 없음) */
+    siteUrl: string;
     joinUrl: string;
     questionSetId: string;
     version: number;

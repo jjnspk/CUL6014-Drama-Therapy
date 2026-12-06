@@ -3,8 +3,8 @@
 10~40명이 각자 휴대폰으로 링크에 들어와 밸런스 게임 10문항에 답하면, 진행자가 답이 가장 많이 갈리는 사람끼리 짝을 지어 공개하는 모바일 웹앱이에요.
 설계는 [DESIGN.md](DESIGN.md)를 따릅니다.
 
-- **참여자**: `/s/<세션코드>` — 이름 입력 → 10문항 → 성향 결과 → (공개되면 새로고침 없이) 짝 확인 → '짝을 찾았어요'
-- **관리자**: `/admin` — 세션 만들기, QR, 참여자 표, 매칭 미리보기·공개·취소, 추가 매칭, 초기화, 종료
+- **참여자**: 사이트 첫 화면(`/`)에서 **참여 번호 4자리** 입력 → 이름 입력 → 10문항 → 성향 결과 → (공개되면 새로고침 없이) 짝 확인 → '짝을 찾았어요'
+- **관리자**: `/admin` — 세션 만들기(참여 번호 4자리 자동 생성), 참여자 표, 매칭 미리보기·공개·취소, 추가 매칭, 초기화, 종료
 - **프로젝터**: `/admin/sessions/<코드>/screen?view=join|pairs`
 
 ## 구성
@@ -91,7 +91,7 @@ pnpm loadtest --base http://localhost:3000 --password <관리자 비밀번호> -
 4. 입력을 요구하는 값은 `ADMIN_PASSWORD` 하나입니다(8자 이상). 나머지는 자동으로 채워집니다.
    - `DATABASE_URL`: 새 Postgres의 내부망 주소
    - `SESSION_SECRET`: Render가 무작위로 생성
-   - QR 주소: Render가 넣어 주는 `RENDER_EXTERNAL_URL`(예: `https://opposite-match.onrender.com`)을 씁니다. 커스텀 도메인을 쓸 때만 `PUBLIC_BASE_URL`을 추가하세요.
+   - 참여 주소: Render가 넣어 주는 `RENDER_EXTERNAL_URL`(예: `https://opposite-match.onrender.com`)을 씁니다. 커스텀 도메인을 쓸 때만 `PUBLIC_BASE_URL`을 추가하세요.
 5. 첫 배포가 끝나면(5~10분) `https://<주소>/healthz`가 `{"ok":true}`를 돌려주는지 확인합니다. 마이그레이션은 시작할 때 자동으로 실행됩니다.
 6. 이후 `main` 브랜치에 푸시하면 자동으로 다시 배포됩니다.
 
@@ -135,7 +135,7 @@ PUBLIC_BASE_URL=https://xxxx.trycloudflare.com docker compose up -d --build
 **당일**
 
 - [ ] 시작 10분 전 관리자 화면 접속(서버 깨우기), 새 세션 생성
-- [ ] 프로젝터에 'QR 화면'(`screen?view=join`)
+- [ ] 프로젝터에 '참여 번호' 화면(`screen?view=join`): 사이트 주소와 번호 4자리가 크게 보입니다
 - [ ] 전원 제출 확인 → 미리보기 → 결과 공개 → '짝 목록'(`screen?view=pairs`)
 - [ ] 늦게 온 사람은 '추가 매칭'
 
@@ -148,19 +148,19 @@ PUBLIC_BASE_URL=https://xxxx.trycloudflare.com docker compose up -d --build
 
 ## 환경 변수
 
-| 이름                       | 설명                                                                                        |
-| -------------------------- | ------------------------------------------------------------------------------------------- |
-| `NODE_ENV`                 | `production`이면 QR 주소 필수, 비밀번호 8자 이상                                            |
-| `PORT`                     | 기본 3000                                                                                   |
-| `DB_DRIVER`                | `postgres`(기본) 또는 `pglite`                                                              |
-| `DATABASE_URL`             | Postgres 연결 문자열                                                                        |
-| `PGLITE_DIR`               | pglite 데이터 폴더(비우면 메모리)                                                           |
-| `ADMIN_PASSWORD`           | 관리자 비밀번호                                                                             |
-| `SESSION_SECRET`           | 관리자 쿠키 서명 키(32자 이상)                                                              |
-| `PUBLIC_BASE_URL`          | QR·참여 링크 주소. 비우면 Render의 `RENDER_EXTERNAL_URL`. https면 쿠키 `Secure`·HSTS가 켜짐 |
-| `ENABLE_FAKE_PARTICIPANTS` | 리허설용 가상 참여자 버튼                                                                   |
-| `PURGE_AFTER_DAYS`         | 자동 삭제 기준 일수(기본 7, 0이면 끔)                                                       |
-| `TRUST_PROXY`              | 프록시 뒤에서 실제 IP로 요청 제한(기본 true)                                                |
+| 이름                       | 설명                                                                                                             |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                 | `production`이면 참여 주소 필수, 비밀번호 8자 이상                                                               |
+| `PORT`                     | 기본 3000                                                                                                        |
+| `DB_DRIVER`                | `postgres`(기본) 또는 `pglite`                                                                                   |
+| `DATABASE_URL`             | Postgres 연결 문자열                                                                                             |
+| `PGLITE_DIR`               | pglite 데이터 폴더(비우면 메모리)                                                                                |
+| `ADMIN_PASSWORD`           | 관리자 비밀번호                                                                                                  |
+| `SESSION_SECRET`           | 관리자 쿠키 서명 키(32자 이상)                                                                                   |
+| `PUBLIC_BASE_URL`          | 참여 주소(관리자·프로젝터 화면에 표시). 비우면 Render의 `RENDER_EXTERNAL_URL`. https면 쿠키 `Secure`·HSTS가 켜짐 |
+| `ENABLE_FAKE_PARTICIPANTS` | 리허설용 가상 참여자 버튼                                                                                        |
+| `PURGE_AFTER_DAYS`         | 자동 삭제 기준 일수(기본 7, 0이면 끔)                                                                            |
+| `TRUST_PROXY`              | 프록시 뒤에서 실제 IP로 요청 제한(기본 true)                                                                     |
 
 ## 문항 바꾸기
 

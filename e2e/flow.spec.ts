@@ -8,8 +8,16 @@ async function newPhone(browser: Browser) {
   return ctx.newPage();
 }
 
+/** 첫 화면에서 참여 번호 4자리를 넣고 들어간다 */
+async function enterCode(page: Page, code: string) {
+  await page.goto("/");
+  await page.getByLabel("참여 번호").fill(code);
+  await page.getByRole("button", { name: "들어가기" }).click();
+}
+
 async function joinAndAnswer(page: Page, code: string, name: string, pattern: string) {
-  await page.goto(`/s/${code}`);
+  await enterCode(page, code);
+  await expect(page).toHaveURL(new RegExp(`/s/${code}$`));
   await page.getByLabel("이름").fill(name);
   await page.getByRole("button", { name: "밸런스 게임 시작" }).click();
   for (let i = 0; i < pattern.length; i++) {
@@ -31,8 +39,19 @@ test("참여 → 제출 → 미리보기 → 공개 → 만남 → 추가 매칭
   await admin.getByRole("button", { name: "들어가기" }).click();
   await admin.getByPlaceholder(/예술로 마음 열기/).fill("E2E 세션");
   await admin.getByRole("button", { name: "만들기" }).click();
-  await expect(admin).toHaveURL(/\/admin\/sessions\/[A-Z0-9]{4}$/);
+  await expect(admin).toHaveURL(/\/admin\/sessions\/[1-9]\d{3}$/);
   const code = admin.url().split("/").pop()!;
+  // QR 대신 참여 번호를 크게 보여 준다
+  await expect(
+    admin.getByRole("img", { name: `참여 번호 ${code.split("").join(" ")}` }),
+  ).toBeVisible();
+
+  // 없는 번호를 넣으면 첫 화면에서 바로 알려 준다
+  const wrong = await newPhone(browser);
+  await enterCode(wrong, code === "1000" ? "9999" : "1000");
+  await expect(wrong.getByRole("alert")).toHaveText(/열린 세션이 없어요/);
+  await expect(wrong).toHaveURL(/\/$/);
+  await wrong.context().close();
 
   // 참여자 5명 (홀수 → 3인조 1개)
   const patterns = ["AAAAAAAAAA", "BBBBBBBBBB", "AAAAABBBBB", "BBBBBAAAAA", "ABABABABAB"];

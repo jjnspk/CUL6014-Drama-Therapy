@@ -1,6 +1,6 @@
 import { getQuestionSet } from "@om/shared";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { QrCode } from "../../components/QrCode";
+import { PinCode, siteHost } from "../../components/PinCode";
 import { copy } from "../../copy";
 import { useDashboard } from "./useDashboard";
 
@@ -43,11 +43,14 @@ export function Screen() {
       <div className="screen">
         {tools}
         <div className="ov-join">
-          <QrCode text={d.session.joinUrl} />
+          <div className="ov-pin">
+            <p className="lbl">{copy.screen.pinLabel}</p>
+            <PinCode code={d.session.code} />
+          </div>
           <div>
             <h2 className="d">{copy.screen.joinTitle}</h2>
             <p>{copy.screen.joinSub(N)}</p>
-            <p>{d.session.joinUrl}</p>
+            <p className="host">{siteHost(d.session.siteUrl)}</p>
             <div className="count">
               <span className="n d">{count}</span>
               <span className="u">{copy.admin.joined}</span>

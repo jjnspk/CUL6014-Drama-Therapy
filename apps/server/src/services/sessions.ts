@@ -23,13 +23,9 @@ import {
 } from "./context";
 import { recomputeGroupScore } from "./matching";
 
-/** 혼동 문자(0/O, 1/I/L)를 뺀 대문자·숫자 */
-export const CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
-
-export function generateCode(length = 4): string {
-  let s = "";
-  for (let i = 0; i < length; i++) s += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
-  return s;
+/** 참여 번호: 1000~9999 (앞자리 0이 없어 말로 불러 주기 쉽다) */
+export function generateCode(): string {
+  return String(randomInt(1000, 10000));
 }
 
 export async function listSessions(ctx: ServiceContext): Promise<AdminSessionSummary[]> {
@@ -54,9 +50,9 @@ export async function listSessions(ctx: ServiceContext): Promise<AdminSessionSum
 export async function createSession(ctx: ServiceContext, body: unknown) {
   const input = createSessionBodySchema.safeParse(body);
   if (!input.success) throw Errors.validation(input.error.issues[0]?.message);
-  for (let attempt = 0; attempt < 20; attempt++) {
-    // 4자리로 충돌이 계속되면 길이를 늘린다
-    const code = generateCode(attempt < 10 ? 4 : 5);
+  // 세션은 7일 뒤 자동 삭제되므로 9000개 번호가 모자랄 일은 없다. 겹치면 다시 뽑는다
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const code = generateCode();
     try {
       const [row] = await ctx.db
         .insert(sessions)
@@ -67,7 +63,7 @@ export async function createSession(ctx: ServiceContext, body: unknown) {
       if (pgErrorCode(err) !== "23505") throw err;
     }
   }
-  throw new Error("세션 코드를 만들지 못했어요.");
+  throw new Error("참여 번호를 만들지 못했어요. 오래된 세션을 지워 주세요.");
 }
 
 export async function dashboard(
@@ -110,6 +106,7 @@ export async function dashboard(
       code: session.code,
       title: session.title,
       status: session.status,
+      siteUrl: baseUrl,
       joinUrl: `${baseUrl}/s/${session.code}`,
       questionSetId: session.questionSetId,
       version: session.version,
