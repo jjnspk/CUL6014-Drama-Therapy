@@ -1,6 +1,7 @@
 import type { QuestionSet } from "@om/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, storage } from "../../api/client";
+import { Countdown } from "../../components/Countdown";
 import { copy } from "../../copy";
 
 interface Props {
@@ -8,11 +9,13 @@ interface Props {
   token: string;
   name: string;
   set: QuestionSet;
+  /** 자동 공개 시각. 타이머가 없으면 null */
+  deadline: number | null;
   onSubmitted: () => void;
   onConflict: (msg: string) => void;
 }
 
-export function Quiz({ code, token, name, set, onSubmitted, onConflict }: Props) {
+export function Quiz({ code, token, name, set, deadline, onSubmitted, onConflict }: Props) {
   const N = set.questions.length;
   const [draft, setDraftState] = useState(() => storage.getDraft(code).slice(0, N));
   const [picked, setPicked] = useState<"A" | "B" | null>(null);
@@ -121,8 +124,15 @@ export function Quiz({ code, token, name, set, onSubmitted, onConflict }: Props)
         ))}
       </div>
       <div className="qhead">
-        <div className="qnum">
-          {qi + 1} / {N}
+        <div className="qtop">
+          <div className="qnum">
+            {qi + 1} / {N}
+          </div>
+          {deadline !== null ? (
+            <div className="qtimer">
+              {copy.quiz.timeLeft} <Countdown deadline={deadline} />
+            </div>
+          ) : null}
         </div>
         <h1 className="qtext d">{q.q}</h1>
       </div>

@@ -40,6 +40,7 @@ export default defineConfig({
       PUBLIC_BASE_URL: `http://127.0.0.1:${E2E_PORT}`,
       ENABLE_FAKE_PARTICIPANTS: "true",
       PURGE_AFTER_DAYS: "0",
+      REVEAL_TIMER_SECONDS: "12",
       LOG_LEVEL: "warn",
     },
   },

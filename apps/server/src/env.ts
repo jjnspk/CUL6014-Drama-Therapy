@@ -42,6 +42,8 @@ export const envSchema = z
       .or(z.literal("").transform(() => undefined))
       .transform((v) => v?.replace(/\/+$/, "")),
     ENABLE_FAKE_PARTICIPANTS: bool(false),
+    /** '타이머 시작'을 누른 뒤 자동 공개까지 걸리는 시간(초) */
+    REVEAL_TIMER_SECONDS: z.coerce.number().int().min(1).max(3600).default(180),
     TRUST_PROXY: bool(true),
     /** 이 일수보다 오래된 세션을 자동 삭제. 0이면 끈다 */
     PURGE_AFTER_DAYS: z.coerce.number().int().min(0).default(7),

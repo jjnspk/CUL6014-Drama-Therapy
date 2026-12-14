@@ -109,7 +109,7 @@ export interface MeResponse {
     typeKey: string | null;
     found: boolean;
   };
-  session: { status: SessionStatus; participantCount: number; version: number };
+  session: SessionStateEvent;
   match: { partners: Partner[] } | null;
 }
 
@@ -117,6 +117,8 @@ export interface SessionStateEvent {
   status: SessionStatus;
   participantCount: number;
   version: number;
+  /** 자동 공개까지 남은 시간(ms). 타이머가 없으면 null. 기기 시계가 달라도 맞도록 시각 대신 남은 시간을 보낸다 */
+  revealInMs: number | null;
 }
 
 export type MeChangedReason = "matched" | "unmatched" | "removed";
@@ -151,7 +153,11 @@ export interface AdminDashboard {
     joinUrl: string;
     questionSetId: string;
     version: number;
+    /** 자동 공개까지 남은 시간(ms). 타이머가 없으면 null */
+    revealInMs: number | null;
   };
+  /** 타이머를 시작하면 몇 초 뒤에 공개하는지 */
+  revealTimerSeconds: number;
   participants: AdminParticipant[];
   groups: { id: string; memberIds: string[]; score: number }[];
   latestPreview: {

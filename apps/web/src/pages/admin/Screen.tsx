@@ -1,5 +1,7 @@
 import { getQuestionSet } from "@om/shared";
+import { useEffect, useRef } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Countdown } from "../../components/Countdown";
 import { PinCode, siteHost } from "../../components/PinCode";
 import { copy } from "../../copy";
 import { useDashboard } from "./useDashboard";
@@ -9,8 +11,24 @@ export function Screen() {
   const code = (useParams().code ?? "").toUpperCase();
   const [params, setParams] = useSearchParams();
   const view = params.get("view") === "pairs" ? "pairs" : "join";
-  const { q } = useDashboard(code);
+  const { q, deadline } = useDashboard(code);
   const d = q.data;
+
+  // 참여 번호를 띄워 둔 채 공개되면 짝 목록으로 넘어간다
+  const status = d?.session.status;
+  const prevStatus = useRef(status);
+  useEffect(() => {
+    if (prevStatus.current === "collecting" && status === "revealed")
+      setParams({ view: "pairs" }, { replace: true });
+    prevStatus.current = status;
+  }, [status, setParams]);
+
+  const timer =
+    deadline === null ? null : (
+      <p className="ov-timer">
+        {copy.screen.timerLeft} <Countdown deadline={deadline} />
+      </p>
+    );
 
   const tools = (
     <div className="tools">
@@ -55,6 +73,7 @@ export function Screen() {
               <span className="n d">{count}</span>
               <span className="u">{copy.admin.joined}</span>
             </div>
+            {timer}
           </div>
         </div>
       </div>
@@ -83,7 +102,7 @@ export function Screen() {
             ))}
           </div>
         ) : (
-          <p style={{ fontSize: 24, opacity: 0.75 }}>{copy.screen.notRevealed}</p>
+          (timer ?? <p style={{ fontSize: 24, opacity: 0.75 }}>{copy.screen.notRevealed}</p>)
         )}
       </div>
     </div>

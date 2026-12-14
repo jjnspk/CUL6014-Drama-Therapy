@@ -30,6 +30,7 @@ export const copy = {
 
   quiz: {
     prev: "이전 문항",
+    timeLeft: "남은 시간",
     sending: "제출하는 중…",
     sendFailed: "제출하지 못했어요",
     sendFailedNote: "인터넷 연결을 확인하고 다시 눌러 주세요.",
@@ -43,6 +44,8 @@ export const copy = {
     submitted: "제출했어요",
     submittedNote:
       "진행자가 매칭을 공개하면 이 화면에 짝이 나타나요. 화면을 켜 둔 채 기다려 주세요.",
+    timer: "짝 공개까지",
+    timerNote: "시간이 끝나면 이 화면에 짝이 나타나요. 화면을 켜 둔 채 기다려 주세요.",
     unmatched: "아직 짝이 정해지지 않았어요",
     unmatchedNote: "진행자가 추가 매칭을 하면 이 화면에 짝이 나타나요.",
     live: (n: number) => `지금 ${n}명 참여 중`,
@@ -99,6 +102,9 @@ export const copy = {
     progress: "진행",
     matching: "매칭",
     participants: "참여자",
+    startTimer: (label: string) => `${label} 타이머 시작`,
+    timerLeft: "자동 공개까지",
+    cancelTimer: "타이머 취소",
     preview: "매칭 미리보기",
     previewAgain: "다른 조합 보기",
     publish: "결과 공개",
@@ -122,7 +128,10 @@ export const copy = {
     statusPreview:
       "미리보기예요. 참여자 화면에는 아직 보이지 않아요. 괜찮으면 '결과 공개'를 눌러 주세요.",
     statusWaiting: "참여자를 기다리는 중이에요.",
-    statusReady: "참여자가 다 모이면 '매칭 미리보기'를 눌러 주세요.",
+    statusReady:
+      "타이머를 시작하면 시간이 끝났을 때 자동으로 짝을 지어 공개해요. 직접 공개하려면 '매칭 미리보기'를 눌러 주세요.",
+    statusTimer:
+      "시간이 끝나면 그때까지 제출한 사람끼리 자동으로 짝을 지어 공개해요. 더 일찍 공개하려면 '매칭 미리보기' 뒤에 '결과 공개'를 눌러 주세요.",
     statusClosed: "끝난 세션이에요. 참여자는 결과만 볼 수 있어요.",
     noMatch: "아직 매칭 전이에요.",
     noParticipants: "아직 아무도 들어오지 않았어요. 왼쪽 참여 번호를 화면에 띄워 주세요.",
@@ -150,6 +159,7 @@ export const copy = {
     pinLabel: "참여 번호",
     pairsTitle: "오늘의 정반대 짝",
     notRevealed: "아직 매칭을 공개하지 않았어요.",
+    timerLeft: "짝 공개까지",
     toJoin: "참여 번호",
     toPairs: "짝 목록",
     fullscreen: "전체 화면",

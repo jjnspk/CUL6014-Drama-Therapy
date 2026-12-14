@@ -17,6 +17,7 @@ import { healthRoutes } from "./routes/health";
 import { publicRoutes } from "./routes/public";
 import { findSession, normalizeCode, type ServiceContext } from "./services/context";
 import { resolveParticipantId } from "./services/participants";
+import { createRevealScheduler } from "./services/revealTimer";
 
 export interface BuildAppOptions {
   env: Env;
@@ -65,10 +66,12 @@ export async function buildApp({ env, database, logger }: BuildAppOptions) {
     hsts: https ? { maxAge: 15552000 } : false,
     crossOriginEmbedderPolicy: false,
   });
-  // 강의실은 같은 공인 IP를 공유할 수 있어 넉넉하게 둔다
+  // 강의실은 같은 공인 IP를 공유할 수 있어 넉넉하게 둔다.
+  // 화면·글꼴 파일은 한 명이 수십 개씩 받으므로 세지 않는다(안 그러면 다 같이 들어올 때 막힌다)
   await app.register(fastifyRateLimit, {
     global: true,
-    max: 600,
+    allowList: (req) => !req.url.startsWith("/api/"),
+    max: 3000,
     timeWindow: "1 minute",
     errorResponseBuilder: () =>
       new AppError(429, "RATE_LIMITED", "요청이 너무 많아요. 잠시 뒤에 다시 해 주세요."),
@@ -102,7 +105,10 @@ export async function buildApp({ env, database, logger }: BuildAppOptions) {
   });
 
   // 실시간 알림은 라우트보다 먼저 만든다(서비스가 notifier를 쓴다)
-  const deferred: { notifier: Notifier | null } = { notifier: null };
+  const deferred: { notifier: Notifier | null; wake: (() => void) | null } = {
+    notifier: null,
+    wake: null,
+  };
   const ctx: ServiceContext = {
     db: database.db,
     fakeParticipants: env.ENABLE_FAKE_PARTICIPANTS,
@@ -111,6 +117,7 @@ export async function buildApp({ env, database, logger }: BuildAppOptions) {
       me: (id, r) => deferred.notifier?.me(id, r),
       admin: (c, r) => deferred.notifier?.admin(c, r),
     },
+    revealTimer: { seconds: env.REVEAL_TIMER_SECONDS, wake: () => deferred.wake?.() },
   };
   const { io, notifier } = createRealtime(app, {
     resolveParticipant: (code, token) => resolveParticipantId(database.db, code, hashToken(token)),
@@ -124,6 +131,11 @@ export async function buildApp({ env, database, logger }: BuildAppOptions) {
     },
   });
   deferred.notifier = notifier;
+
+  const scheduler = createRevealScheduler(ctx, app.log);
+  deferred.wake = scheduler.wake;
+  app.addHook("onReady", async () => scheduler.wake());
+  app.addHook("onClose", () => scheduler.stop());
 
   await app.register(healthRoutes, { database });
   await app.register(publicRoutes, { prefix: "/api", ctx });

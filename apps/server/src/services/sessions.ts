@@ -19,6 +19,7 @@ import {
   inTx,
   lockSession,
   participantSetHash,
+  revealInMs,
   type ServiceContext,
 } from "./context";
 import { recomputeGroupScore } from "./matching";
@@ -110,7 +111,9 @@ export async function dashboard(
       joinUrl: `${baseUrl}/s/${session.code}`,
       questionSetId: session.questionSetId,
       version: session.version,
+      revealInMs: revealInMs(session),
     },
+    revealTimerSeconds: ctx.revealTimer.seconds,
     participants: ps.map((p) => ({
       id: p.id,
       name: p.name,
@@ -144,6 +147,7 @@ export async function resetSession(ctx: ServiceContext, code: string) {
     await tx.delete(matchRuns).where(eq(matchRuns.sessionId, session.id));
     await bumpSession(tx, emit, ctx, session, "reset", {
       status: "collecting",
+      revealAt: null,
       revealedAt: null,
       closedAt: null,
     });
@@ -155,7 +159,33 @@ export async function closeSession(ctx: ServiceContext, code: string) {
   return inTx(ctx, async (tx, emit) => {
     const session = await lockSession(tx, code);
     if (session.status === "closed") return;
-    await bumpSession(tx, emit, ctx, session, "close", { status: "closed", closedAt: new Date() });
+    await bumpSession(tx, emit, ctx, session, "close", {
+      status: "closed",
+      revealAt: null,
+      closedAt: new Date(),
+    });
+  });
+}
+
+/** 자동 공개 타이머를 시작한다. 이미 돌고 있으면 그대로 둔다(두 번 눌러도 시간이 늘지 않는다). */
+export async function startRevealTimer(ctx: ServiceContext, code: string) {
+  return inTx(ctx, async (tx, emit) => {
+    const session = await lockSession(tx, code);
+    if (session.status !== "collecting")
+      throw Errors.invalidState("이미 공개했거나 끝난 세션이에요.");
+    if (session.revealAt) return;
+    await bumpSession(tx, emit, ctx, session, "timer-start", {
+      revealAt: new Date(Date.now() + ctx.revealTimer.seconds * 1000),
+    });
+    emit(() => ctx.revealTimer.wake());
+  });
+}
+
+export async function cancelRevealTimer(ctx: ServiceContext, code: string) {
+  return inTx(ctx, async (tx, emit) => {
+    const session = await lockSession(tx, code);
+    if (!session.revealAt) return;
+    await bumpSession(tx, emit, ctx, session, "timer-cancel", { revealAt: null });
   });
 }
 

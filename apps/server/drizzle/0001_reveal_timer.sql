@@ -1,0 +1,1 @@
+ALTER TABLE "sessions" ADD COLUMN "reveal_at" timestamp with time zone;

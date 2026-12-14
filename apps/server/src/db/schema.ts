@@ -30,6 +30,8 @@ export const sessions = pgTable(
     questionSetId: varchar("question_set_id", { length: 16 }).notNull().default("v1"),
     version: integer("version").notNull().default(0),
     createdAt: ts("created_at").notNull().defaultNow(),
+    /** 자동 공개 예정 시각. 타이머가 없으면 null */
+    revealAt: ts("reveal_at"),
     revealedAt: ts("revealed_at"),
     closedAt: ts("closed_at"),
   },

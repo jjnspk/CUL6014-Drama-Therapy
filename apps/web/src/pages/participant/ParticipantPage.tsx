@@ -1,9 +1,10 @@
-import type { MeChangedReason, SessionStateEvent } from "@om/shared";
+import type { MeChangedReason, SessionStateEvent, SessionStatus } from "@om/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { api, ApiError, type Credentials, storage } from "../../api/client";
 import { useBanner } from "../../components/Banner";
+import { deadlineOf } from "../../components/Countdown";
 import { copy } from "../../copy";
 import { useRealtime } from "../../realtime/useRealtime";
 import { Join } from "./Join";
@@ -30,8 +31,9 @@ export function ParticipantPage() {
   const qc = useQueryClient();
   const banner = useBanner();
   const [cred, setCred] = useState<Credentials | null>(() => storage.getCred(code));
-  const [live, setLive] = useState<SessionStateEvent | null>(null);
+  const [live, setLive] = useState<(SessionStateEvent & { at: number }) | null>(null);
   const versionRef = useRef(-1);
+  const statusRef = useRef<SessionStatus | null>(null);
 
   const sessionQ = useQuery({
     queryKey: ["session", code],
@@ -56,7 +58,9 @@ export function ParticipantPage() {
   }, [meQ.error, code]);
 
   useEffect(() => {
-    if (meQ.data && meQ.data.session.version > versionRef.current)
+    if (!meQ.data) return;
+    statusRef.current = meQ.data.session.status;
+    if (meQ.data.session.version > versionRef.current)
       versionRef.current = meQ.data.session.version;
   }, [meQ.data]);
 
@@ -72,10 +76,12 @@ export function ParticipantPage() {
     auth: cred ? { role: "participant", code, token: cred.token } : null,
     handlers: {
       "session:state": (p: SessionStateEvent) => {
-        setLive((cur) => (!cur || p.version >= cur.version ? p : cur));
+        const at = Date.now();
+        setLive((cur) => (!cur || p.version >= cur.version ? { ...p, at } : cur));
         if (p.version > versionRef.current) {
           versionRef.current = p.version;
-          resync();
+          // 인원·타이머는 이벤트 값으로 충분하다. 누가 들어올 때마다 모두가 다시 조회하면 요청이 인원의 제곱으로 는다
+          if (p.status !== statusRef.current) resync();
         }
       },
       "me:changed": (_p: { reason: MeChangedReason }) => resync(),
@@ -110,10 +116,10 @@ export function ParticipantPage() {
     const me = meQ.data;
     if (!me) return <Center title={meQ.isError ? copy.errors.network : copy.loading} />;
     const status = me.session.status;
-    const liveCount =
-      live && live.version >= me.session.version
-        ? live.participantCount
-        : me.session.participantCount;
+    const now =
+      live && live.version >= me.session.version ? live : { ...me.session, at: meQ.dataUpdatedAt };
+    const liveCount = now.participantCount;
+    const deadline = now.status === "collecting" ? deadlineOf(now.revealInMs, now.at) : null;
 
     if (me.match) {
       return (
@@ -139,6 +145,7 @@ export function ParticipantPage() {
           token={cred.token}
           name={me.participant.name}
           set={set}
+          deadline={deadline}
           onSubmitted={() => void qc.invalidateQueries({ queryKey: ["me", code] })}
           onConflict={(msg) => {
             banner(msg, true);
@@ -154,6 +161,7 @@ export function ParticipantPage() {
         set={set}
         unmatched={status === "revealed"}
         liveCount={liveCount}
+        deadline={deadline}
         canRedo={status === "collecting"}
         onRedo={async () => {
           try {

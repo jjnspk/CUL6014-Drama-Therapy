@@ -18,6 +18,7 @@ import {
   inTx,
   lockSession,
   normalizeCode,
+  revealInMs,
   type ServiceContext,
   submittedCount,
 } from "./context";
@@ -97,6 +98,7 @@ export async function getMe(
       status: session.status,
       version: session.version,
       participantCount: await submittedCount(ctx.db, session.id),
+      revealInMs: revealInMs(session),
     },
     match,
   };

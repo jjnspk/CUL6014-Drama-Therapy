@@ -91,6 +91,10 @@ export const api = {
       request<PreviewResponse>("POST", `/api/admin/sessions/${enc(code)}/preview`),
     publish: (code: string, runId: string) =>
       request<unknown>("POST", `/api/admin/sessions/${enc(code)}/publish`, { body: { runId } }),
+    startTimer: (code: string) =>
+      request<unknown>("POST", `/api/admin/sessions/${enc(code)}/timer`),
+    cancelTimer: (code: string) =>
+      request<void>("DELETE", `/api/admin/sessions/${enc(code)}/timer`),
     unpublish: (code: string) =>
       request<unknown>("POST", `/api/admin/sessions/${enc(code)}/unpublish`),
     lateMatch: (code: string) =>

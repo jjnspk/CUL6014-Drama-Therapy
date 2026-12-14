@@ -61,6 +61,14 @@ export async function adminRoutes(
       if (!body.success) throw Errors.validation("runId가 필요해요.");
       return M.publish(ctx, req.params.code, body.data.runId);
     });
+    secured.post<CodeParams>("/sessions/:code/timer", async (req) => {
+      await S.startRevealTimer(ctx, req.params.code);
+      return { ok: true };
+    });
+    secured.delete<CodeParams>("/sessions/:code/timer", async (req, reply) => {
+      await S.cancelRevealTimer(ctx, req.params.code);
+      return reply.code(204).send();
+    });
     secured.post<CodeParams>("/sessions/:code/unpublish", async (req) => {
       await M.unpublish(ctx, req.params.code);
       return { ok: true };

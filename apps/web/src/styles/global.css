@@ -209,6 +209,23 @@ input.pin-input[aria-invalid="true"] {
   font-weight: 700;
   color: var(--mute);
 }
+.qtop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.qtimer {
+  font-size: 14px;
+  font-weight: 700;
+}
+.countdown {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.app .countdown.soon,
+.adm .countdown.soon {
+  color: var(--danger);
+}
 .qtext {
   font-size: 34px;
   line-height: 1.2;
@@ -376,6 +393,13 @@ input.pin-input[aria-invalid="true"] {
 }
 .wait strong {
   font-size: 17px;
+}
+.reveal-in {
+  font-size: 17px;
+  font-weight: 700;
+}
+.reveal-in .countdown {
+  font-size: 28px;
 }
 .live {
   font-size: 14px;
@@ -643,6 +667,14 @@ input.pin-input[aria-invalid="true"] {
   padding: 11px 16px;
   font-size: 15px;
   border-radius: 12px;
+}
+.ctrls .timer {
+  font-size: 15px;
+  font-weight: 700;
+  padding: 0 4px;
+}
+.ctrls .timer .countdown {
+  font-size: 26px;
 }
 .ctrls .sep {
   flex: 1;
@@ -948,6 +980,16 @@ input.pin-input[aria-invalid="true"] {
 }
 .ov-join .count .u {
   font-size: 28px;
+}
+.screen .ov-timer {
+  margin: 20px 0 0;
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--butter);
+}
+.ov-timer .countdown {
+  font-size: 88px;
+  line-height: 1;
 }
 .ov-res h2 {
   font-size: 48px;

@@ -4,17 +4,20 @@ import { Link, useParams } from "react-router-dom";
 import { api, ApiError } from "../../api/client";
 import { useBanner } from "../../components/Banner";
 import { CodeStrip } from "../../components/CodeStrip";
+import { Countdown } from "../../components/Countdown";
 import { PairRow } from "../../components/PairRow";
 import { PinCode, siteHost } from "../../components/PinCode";
 import { copy } from "../../copy";
 import { useAdminLogout } from "./AdminGate";
 import { useDashboard } from "./useDashboard";
 
+const durationLabel = (sec: number) => (sec % 60 ? `${sec}초` : `${sec / 60}분`);
+
 type Confirm = null | "reset" | "close" | "unpublish" | `del:${string}`;
 
 export function Dashboard() {
   const code = (useParams().code ?? "").toUpperCase();
-  const { q, refetch, connected } = useDashboard(code);
+  const { q, refetch, connected, deadline } = useDashboard(code);
   const banner = useBanner();
   const logout = useAdminLogout();
   const [busy, setBusy] = useState(false);
@@ -85,6 +88,20 @@ export function Dashboard() {
   // ---------- 진행 버튼 ----------
   const items: ReactNode[] = [];
   if (S.status === "collecting") {
+    if (deadline === null) {
+      items.push(
+        B(copy.admin.startTimer(durationLabel(d.revealTimerSeconds)), "butter", () =>
+          run(() => api.admin.startTimer(code)),
+        ),
+      );
+    } else {
+      items.push(
+        <span className="timer" key="timer">
+          {copy.admin.timerLeft} <Countdown deadline={deadline} />
+        </span>,
+        B(copy.admin.cancelTimer, "ghost", () => run(() => api.admin.cancelTimer(code))),
+      );
+    }
     items.push(
       B(
         preview ? copy.admin.previewAgain : copy.admin.preview,
@@ -145,7 +162,8 @@ export function Dashboard() {
   else if (S.status === "revealed") {
     const foundN = d.participants.filter((p) => matchedIds.has(p.id) && p.found).length;
     status = copy.admin.statusRevealed(foundN, matchedIds.size, d.unmatchedCount);
-  } else if (preview?.stale) {
+  } else if (deadline !== null) status = copy.admin.statusTimer;
+  else if (preview?.stale) {
     status = copy.admin.statusStale;
     warn = true;
   } else if (preview) status = copy.admin.statusPreview;

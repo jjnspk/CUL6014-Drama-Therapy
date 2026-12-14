@@ -101,3 +101,43 @@ test("참여 → 제출 → 미리보기 → 공개 → 만남 → 추가 매칭
     });
   }
 });
+
+test("타이머 시작 → 카운트다운 → 자동 공개", async ({ browser }) => {
+  const adminCtx = await browser.newContext();
+  const admin = await adminCtx.newPage();
+  await admin.goto("/admin");
+  await admin.getByLabel("비밀번호").fill(E2E_PASSWORD);
+  await admin.getByRole("button", { name: "들어가기" }).click();
+  await admin.getByPlaceholder(/예술로 마음 열기/).fill("타이머 세션");
+  await admin.getByRole("button", { name: "만들기" }).click();
+  await expect(admin).toHaveURL(/\/admin\/sessions\/[1-9]\d{3}$/);
+  const code = admin.url().split("/").pop()!;
+
+  const a = await newPhone(browser);
+  await joinAndAnswer(a, code, "하나", "AAAAAAAAAA");
+  const b = await newPhone(browser);
+  await enterCode(b, code);
+  await b.getByLabel("이름").fill("둘");
+  await b.getByRole("button", { name: "밸런스 게임 시작" }).click();
+  await expect(b.locator(".qnum")).toHaveText("1 / 10");
+  const screen = await adminCtx.newPage();
+  await screen.goto(`/admin/sessions/${code}/screen?view=join`);
+
+  // 시작하면 설문 중인 사람·기다리는 사람·관리자·프로젝터 모두에 남은 시간이 뜬다
+  await admin.getByRole("button", { name: "12초 타이머 시작" }).click();
+  for (const p of [a, b, admin, screen]) {
+    await expect(p.getByRole("timer")).toHaveText(/^0:(1[0-2]|0\d)$/, { timeout: 2000 });
+  }
+  for (let i = 0; i < 10; i++) {
+    await expect(b.locator(".qnum")).toHaveText(`${i + 1} / 10`);
+    await b.locator(".choice.B").click();
+  }
+  await expect(b.getByText("제출했어요")).toBeVisible();
+
+  // 아무도 누르지 않아도 공개되고, 프로젝터는 짝 목록으로 넘어간다
+  await expect(a.locator(".pname")).toHaveText("둘", { timeout: 15_000 });
+  await expect(b.locator(".pname")).toHaveText("하나", { timeout: 2000 });
+  await expect(screen).toHaveURL(/view=pairs/);
+  await expect(screen.locator(".mem")).toHaveCount(2);
+  await expect(admin.getByText(/매칭을 공개했어요/)).toBeVisible();
+});

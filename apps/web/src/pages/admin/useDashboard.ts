@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { api } from "../../api/client";
+import { deadlineOf } from "../../components/Countdown";
 import { useRealtime } from "../../realtime/useRealtime";
 
 export function useDashboard(code: string) {
@@ -15,5 +16,7 @@ export function useDashboard(code: string) {
     handlers: { "admin:changed": refetch, "session:state": refetch },
     resync: refetch,
   });
-  return { q, refetch, connected };
+  /** 자동 공개 시각(이 기기 시계 기준). 타이머가 없으면 null */
+  const deadline = deadlineOf(q.data?.session.revealInMs ?? null, q.dataUpdatedAt);
+  return { q, refetch, connected, deadline };
 }

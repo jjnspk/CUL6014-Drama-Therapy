@@ -10,6 +10,16 @@ export interface ServiceContext {
   db: DB;
   notifier: Notifier;
   fakeParticipants: boolean;
+  revealTimer: {
+    seconds: number;
+    /** 예약이 바뀌었으니 다시 확인하라고 스케줄러를 깨운다 */
+    wake(): void;
+  };
+}
+
+/** 자동 공개까지 남은 시간(ms). 타이머가 없으면 null */
+export function revealInMs(session: Pick<SessionRow, "revealAt">): number | null {
+  return session.revealAt ? Math.max(0, session.revealAt.getTime() - Date.now()) : null;
 }
 
 export type Emit = (fn: () => void) => void;
@@ -80,17 +90,22 @@ export async function bumpSession(
   ctx: ServiceContext,
   session: SessionRow,
   reason: string,
-  patch: Partial<Pick<SessionRow, "status" | "revealedAt" | "closedAt">> = {},
+  patch: Partial<Pick<SessionRow, "status" | "revealAt" | "revealedAt" | "closedAt">> = {},
 ): Promise<SessionStateEvent> {
   const [row] = await tx
     .update(sessions)
     .set({ ...patch, version: sql`${sessions.version} + 1` })
     .where(eq(sessions.id, session.id))
-    .returning({ status: sessions.status, version: sessions.version });
+    .returning({
+      status: sessions.status,
+      version: sessions.version,
+      revealAt: sessions.revealAt,
+    });
   const payload: SessionStateEvent = {
     status: row!.status,
     version: row!.version,
     participantCount: await submittedCount(tx, session.id),
+    revealInMs: revealInMs(row!),
   };
   emit(() => {
     ctx.notifier.sessionState(session.code, payload);
